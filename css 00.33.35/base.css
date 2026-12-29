@@ -1,0 +1,60 @@
+/* Шрифт, цвета и общие правила */
+@font-face {
+  font-family: Nunito;
+  src: url('../assets/fonts/nunito-cyrillic.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: Nunito;
+  src: url('../assets/fonts/nunito-latin.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2013-2014, U+2212;
+}
+
+:root {
+  color-scheme: dark;
+
+  --color-white: #fff;
+  --color-white-soft: rgb(255 255 255 / 72%);
+  --color-white-line: rgb(255 255 255 / 32%);
+  --color-night: #062b36;
+  --color-wire: #ffd97e;
+
+  --panel-height: 150px; /* точное значение подставляет js/panel.js */
+
+  /* Один пиксель макета. Игрушки вписываются в место над панелью. */
+  --unit: min(100vw / 1440, (100dvh - var(--panel-height)) / 938);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-night);
+  color: var(--color-white);
+  font: 600 14px/1.2 Nunito, 'Trebuchet MS', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 3px;
+  border-radius: 6px;
+}

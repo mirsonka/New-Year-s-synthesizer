@@ -1,0 +1,120 @@
+/* Ёлка, гирлянда и игрушки. Координаты — из макета 1440 × 1024. */
+.tree {
+  height: 100dvh;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+
+.tree::-webkit-scrollbar { display: none; }
+
+.tree__stage {
+  --stage-width: max(100vw, 1440 * var(--unit));
+  position: relative;
+  width: var(--stage-width);
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Хвоя всегда закрывает экран целиком */
+.tree__branches {
+  --cover: max(var(--stage-width) / 1440, 100dvh / 1024);
+  position: absolute;
+  inset: 0 auto auto 50%;
+  width: calc(1440 * var(--cover));
+  translate: -50%;
+}
+
+.tree__branches img {
+  position: absolute;
+  top: calc(var(--y) * var(--cover));
+  left: 0;
+  width: 100%;
+}
+
+/* Гирлянда: по ширине тянется за экраном, по высоте — за игрушками */
+.garland {
+  position: absolute;
+  inset: 0;
+}
+
+.garland__wires {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: calc(1024 * var(--unit));
+  overflow: visible;
+}
+
+.garland__wire {
+  fill: none;
+  stroke: var(--color-wire);
+  stroke-width: calc(2.45 * var(--unit));
+  stroke-linecap: round;
+  opacity: 0.95;
+  vector-effect: non-scaling-stroke;
+}
+
+.garland__bulb {
+  --size: calc(2 * var(--radius) * var(--unit));
+  --core: #fffcf1;
+  position: absolute;
+  top: calc(var(--y) * var(--unit) - var(--size) / 2);
+  left: calc(var(--x) / 1440 * 100% - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, var(--core) 23%, transparent 24.5%),
+    radial-gradient(closest-side, rgb(255 249 209 / 88%), rgb(255 219 101 / 38%) 22%, rgb(255 170 36 / 12%) 55%, rgb(255 200 68 / 0%));
+}
+
+.garland__bulb--warm { --core: #fff1c8; }
+
+/* Игрушка: точка отсчёта — нитка, на которой она висит */
+.toy {
+  --left: calc((var(--x) - var(--hang-x)) * var(--unit));
+  position: absolute;
+  top: calc(var(--y) * var(--unit));
+  left: calc(var(--hang-x) / 1440 * 100%);
+  width: 0;
+  pointer-events: none;
+}
+
+.toy__swing {
+  position: absolute;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.toy__image {
+  position: absolute;
+  left: var(--left);
+  width: calc(var(--width) * var(--unit));
+  max-width: none;
+  height: auto;
+}
+
+.toy__button {
+  --lift: calc((var(--body-top) - var(--y)) * var(--unit));
+  position: absolute;
+  top: var(--lift);
+  left: var(--left);
+  width: calc(var(--width) * var(--unit));
+  height: calc(var(--height) * var(--unit) - var(--lift));
+  pointer-events: auto;
+  touch-action: pan-x;
+}
+
+.toy__button:focus-visible { border-radius: calc(40 * var(--unit)); }
+
+/* Нитка нижнего ряда продолжается за верхней игрушкой:
+   видно только когда та отклонилась */
+.toy:is(.toy--horse, .toy--spinning-top, .toy--train, .toy--phone, .toy--mandarins)::before {
+  content: '';
+  position: absolute;
+  top: calc((210 - var(--y)) * var(--unit));
+  left: calc(-2 * var(--unit));
+  width: calc(4.1 * var(--unit));
+  height: calc((var(--y) - 206) * var(--unit));
+  background: #ffe794;
+}

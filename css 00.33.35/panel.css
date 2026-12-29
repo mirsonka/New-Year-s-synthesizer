@@ -1,0 +1,253 @@
+/* Нижняя панель: белые линии и белый текст поверх тёмной хвои */
+.panel {
+  position: fixed;
+  inset: auto 0 0;
+  display: grid;
+  grid-template: 'transport voice steps scenes' auto 'sliders sliders sliders sliders' auto / auto auto minmax(0, 1fr) auto;
+  gap: 8px 28px;
+  align-items: center;
+  padding: 20px 32px 18px;
+  background: linear-gradient(rgb(6 43 54 / 0%), rgb(6 43 54 / 78%) 22px, rgb(6 43 54 / 90%));
+}
+
+.panel__transport { grid-area: transport; display: flex; gap: 10px; }
+.panel__voice { grid-area: voice; width: 276px; }
+.panel__scenes { grid-area: scenes; }
+
+.panel__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+.panel__scenes .button,
+.panel__label { padding: 4px 0; }
+.panel__scenes .button::after { bottom: 0; }
+.panel__label { color: var(--color-white-soft); }
+[data-panel='own-scenes'] .button { min-width: 20px; }
+
+/* Сообщение над панелью */
+.panel__notice {
+  position: absolute;
+  inset: auto 0 100%;
+  margin: 0;
+  padding: 0 20px 4px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 0 12px var(--color-night), 0 0 4px var(--color-night);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+
+.panel__notice--visible { opacity: 1; }
+
+/* Круглые кнопки: играть и записывать */
+.round {
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid var(--color-white);
+  border-radius: 50%;
+}
+
+.round:focus-visible { border-radius: 50%; }
+.round svg { display: block; width: 100%; fill: var(--color-white); }
+.round__stop { display: none; }
+.round[aria-pressed='true'] .round__stop { display: inline; }
+.round[aria-pressed='true'] .round__play { display: none; }
+.round__record { fill: none; stroke: var(--color-white); stroke-width: 1.5; }
+.round[aria-pressed='true'] .round__record { fill: var(--color-white); animation: blink 1s steps(2, jump-none) infinite; }
+
+/* Название голоса */
+.voice {
+  margin: 0;
+  color: var(--color-white-soft);
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.voice b { color: var(--color-white); font-size: 20px; font-weight: 800; }
+.voice__key { margin-right: 8px; font: inherit; }
+
+/* Текстовые кнопки */
+.button {
+  position: relative;
+  padding: 6px 0;
+  color: var(--color-white-soft);
+  white-space: nowrap;
+}
+
+.button::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 2px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-white);
+  scale: 0 1;
+  transition: scale 0.2s ease-out;
+}
+
+.button:hover,
+.button:active,
+.button[aria-pressed='true'],
+.button--active { color: var(--color-white); }
+
+.button:active::after,
+.button[aria-pressed='true']::after,
+.button--active::after { scale: 1; }
+
+.button--queued::after { scale: 1; animation: blink 0.5s steps(2, jump-none) infinite; }
+/* Пустая своя сцена */
+.button--empty { opacity: 0.5; }
+.button--empty[aria-pressed='true'] { opacity: 1; }
+
+.button__key { margin-left: 5px; font: inherit; font-size: 12px; opacity: 0.7; }
+
+/* Шаги: высота столбика — высота ноты */
+.panel__pattern { grid-area: steps; }
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 6px;
+  height: 52px;
+  transition: opacity 0.2s;
+}
+
+.steps--muted { opacity: 0.35; }
+
+.step {
+  position: relative;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px var(--color-white-line);
+  overflow: hidden;
+  touch-action: none;
+}
+
+.step:nth-child(4n + 1) { box-shadow: inset 0 0 0 1.5px var(--color-white-soft); }
+
+.step__bar {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--level, 0) * 100%);
+  background: var(--color-white);
+  transition: height 0.12s ease-out;
+}
+
+.step--current { box-shadow: inset 0 0 0 2.5px var(--color-white); }
+.step--current:not(.step--on) { background: rgb(255 255 255 / 22%); }
+.step--current.step--on .step__bar { height: 100%; transition: none; }
+
+/* Страницы длинной партии */
+.pages {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pages--hidden { visibility: hidden; }
+
+.page { position: relative; height: 18px; }
+
+.page::before {
+  content: '';
+  position: absolute;
+  inset: 8px 0 auto;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-white-line);
+}
+
+.page:hover::before { background: var(--color-white-soft); }
+.page[aria-pressed='true']::before { background: var(--color-white); }
+.page--pinned::before { inset-block-start: 7px; height: 4px; }
+
+/* Ползунки */
+.panel__sliders {
+  grid-area: sliders;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) 16px repeat(6, minmax(0, 1fr));
+  gap: 10px 24px;
+}
+
+/* Общие настройки слева, настройки голоса — после отступа */
+.slider--voice { grid-column-start: 4; }
+
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 8px;
+}
+
+.slider__name { color: var(--color-white-soft); white-space: nowrap; }
+.slider__value { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.slider__input {
+  --track: linear-gradient(to right,
+    var(--color-white-line) var(--from), var(--color-white) var(--from),
+    var(--color-white) var(--to), var(--color-white-line) var(--to)) center / 100% 2px no-repeat;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  background: var(--track);
+  appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.slider__input::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-white);
+  appearance: none;
+}
+
+.slider__input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-white);
+}
+
+@keyframes blink { 50% { opacity: 0.25; } }
+
+/* Узкие окна и планшеты */
+@media (max-width: 1180px) {
+  .panel {
+    grid-template: 'transport voice scenes' auto 'steps steps steps' auto 'sliders sliders sliders' auto / auto minmax(0, 1fr) auto;
+    gap: 10px 20px;
+    padding-inline: 20px;
+  }
+
+  .steps { height: 44px; }
+}
+
+/* Телефон: ёлка листается вбок, панель складывается в столбик */
+@media (max-width: 760px) {
+  .panel {
+    grid-template: 'transport voice' auto 'steps steps' auto 'scenes scenes' auto 'sliders sliders' auto / auto minmax(0, 1fr);
+    gap: 8px 14px;
+    padding: 18px 16px 12px;
+  }
+
+  .panel__voice { width: auto; }
+  .panel__buttons { gap: 0 14px; }
+  .button, .panel__scenes .button, .panel__label { padding: 8px 0; font-size: 13px; }
+  [data-panel='own-scenes'] .button { min-width: 36px; }
+  .button__key, .voice__key { display: none; }
+  .steps { gap: 3px; }
+  .panel__sliders { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 14px; }
+  .slider--voice { grid-column-start: auto; }
+  .slider__name { font-size: 13px; }
+  .slider__value { display: none; }
+}
+
+@media (max-aspect-ratio: 1) {
+  :root { --unit: calc((100dvh - var(--panel-height)) / 938); }
+}
